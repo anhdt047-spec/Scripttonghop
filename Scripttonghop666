@@ -1,0 +1,212 @@
+local function safeLoad(name, url)
+    print("[" .. name .. "] Đang tải...")
+    task.spawn(function()
+        local ok, err = pcall(function()
+            local source = game:HttpGet(url, true)
+            local func = loadstring(source)
+            if func then
+                func()
+            else
+                warn("[" .. name .. "] Không thể biên dịch code.")
+            end
+        end)
+        if not ok then
+            warn("[" .. name .. "] Lỗi khi chạy: " .. tostring(err))
+        end
+    end)
+end
+
+local mainScripts = {
+    { Name = "Chili Script", Url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua" },
+    { Name = "All Game Script (Steal an Egg)", Url = "https://raw.githubusercontent.com/sabscrip-arch/srver/refs/heads/main/Stealanegg" },
+    { Name = "Ajjan Script", Url = "https://api.luarmor.net/files/v4/loaders/36107afd3107e8d841f9d1a69e2465d4.lua" },
+    { Name = "blyxo", Url = "https://flowauth.net/v1/loaders/69d3463240384f3a73fbe32c178093a2.lua" },
+    { Name = "virex", Url = "https://obfuscatorhub.vercel.app/api/iUVlubxQ" },
+    { Name = "yocudo", Url = "https://raw.githubusercontent.com/betdoyvaka/stealanegg/main/Loader.lua" },
+    { Name = "lonno", Url = "https://raw.githubusercontent.com/lennonxscripts/lennonhubv4/refs/heads/main/stealanegg" },
+    { Name = "kb", Url = "https://raw.githubusercontent.com/PulseZax/Loader/refs/heads/main/.lua" },
+    { Name = "Chili v14", Url = "https://raw.githubusercontent.com/thuyngudot42-svg/Chilliv14/refs/heads/main/chilliv14-sonhuy1077.Lua" },
+    { Name = "sena v?", Url = "https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/script.lua" },
+    { Name = "figgy", Url = "https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/Figgyv3tiengviet.lua" },
+}
+
+local night99Scripts = {
+    { Name = "slover", Url = "https://rawscripts.net/raw/99-Nights-in-the-Forest-SolvexGUI-99-Nights-Script-for-Roblox-2025-57445" },
+    { Name = "night", Url = "https://pastefy.app/Dz2gnKLe/raw" },
+    { Name = "vower", Url = "https://raw.githubusercontent.com/VapeVoidware/VW-Add/main/nightsintheforest.lua" },
+}
+
+local function createFallbackHub()
+    local parentGui = gethui and gethui() or game:GetService("CoreGui")
+    local existing = parentGui:FindFirstChild("HubScriptFallbackGui")
+    if existing then
+        existing:Destroy()
+    end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "HubScriptFallbackGui"
+    gui.ResetOnSpawn = false
+    gui.Parent = parentGui
+
+    local toggleBtn = Instance.new("TextButton")
+    toggleBtn.Size = UDim2.new(0, 90, 0, 32)
+    toggleBtn.Position = UDim2.new(0, 12, 0, 120)
+    toggleBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+    toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggleBtn.Text = "Menu Hub"
+    toggleBtn.Font = Enum.Font.SourceSansBold
+    toggleBtn.TextSize = 14
+    toggleBtn.Parent = gui
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 320, 0, 340)
+    frame.Position = UDim2.new(0, 110, 0, 100)
+    frame.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+    frame.BorderSizePixel = 0
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = gui
+
+    toggleBtn.MouseButton1Click:Connect(function()
+        frame.Visible = not frame.Visible
+    end)
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 34)
+    title.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.Text = "Hub Script (Dự phòng)"
+    title.Font = Enum.Font.SourceSansBold
+    title.TextSize = 16
+    title.Parent = frame
+
+    local tabMainBtn = Instance.new("TextButton")
+    tabMainBtn.Size = UDim2.new(0.5, 0, 0, 30)
+    tabMainBtn.Position = UDim2.new(0, 0, 0, 34)
+    tabMainBtn.BackgroundColor3 = Color3.fromRGB(50, 80, 140)
+    tabMainBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    tabMainBtn.Text = "Main"
+    tabMainBtn.Font = Enum.Font.SourceSansBold
+    tabMainBtn.TextSize = 14
+    tabMainBtn.Parent = frame
+
+    local tab99Btn = Instance.new("TextButton")
+    tab99Btn.Size = UDim2.new(0.5, 0, 0, 30)
+    tab99Btn.Position = UDim2.new(0.5, 0, 0, 34)
+    tab99Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    tab99Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    tab99Btn.Text = "99 Đêm"
+    tab99Btn.Font = Enum.Font.SourceSansBold
+    tab99Btn.TextSize = 14
+    tab99Btn.Parent = frame
+
+    local function buildList(items, visibleDefault)
+        local scroll = Instance.new("ScrollingFrame")
+        scroll.Size = UDim2.new(1, -12, 1, -74)
+        scroll.Position = UDim2.new(0, 6, 0, 68)
+        scroll.BackgroundTransparency = 1
+        scroll.ScrollBarThickness = 4
+        scroll.Visible = visibleDefault
+        scroll.Parent = frame
+
+        local layout = Instance.new("UIListLayout")
+        layout.Padding = UDim.new(0, 6)
+        layout.Parent = scroll
+
+        for _, item in ipairs(items) do
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(1, -6, 0, 32)
+            btn.BackgroundColor3 = Color3.fromRGB(45, 45, 56)
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            btn.Text = item.Name
+            btn.Font = Enum.Font.SourceSansSemibold
+            btn.TextSize = 14
+            btn.Parent = scroll
+
+            btn.MouseButton1Click:Connect(function()
+                safeLoad(item.Name, item.Url)
+            end)
+        end
+
+        scroll.CanvasSize = UDim2.new(0, 0, 0, #items * 38)
+        return scroll
+    end
+
+    local mainScroll = buildList(mainScripts, true)
+    local nightScroll = buildList(night99Scripts, false)
+
+    tabMainBtn.MouseButton1Click:Connect(function()
+        mainScroll.Visible = true
+        nightScroll.Visible = false
+        tabMainBtn.BackgroundColor3 = Color3.fromRGB(50, 80, 140)
+        tab99Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    end)
+
+    tab99Btn.MouseButton1Click:Connect(function()
+        mainScroll.Visible = false
+        nightScroll.Visible = true
+        tab99Btn.BackgroundColor3 = Color3.fromRGB(50, 80, 140)
+        tabMainBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    end)
+end
+
+local function tryRayfield()
+    local urls = {
+        "https://sirius.menu/rayfield",
+        "https://raw.githubusercontent.com/shlexware/Rayfield/main/source"
+    }
+    for _, u in ipairs(urls) do
+        local ok, lib = pcall(function()
+            return loadstring(game:HttpGet(u, true))()
+        end)
+        if ok and lib and type(lib.CreateWindow) == "function" then
+            return lib
+        end
+    end
+    return nil
+end
+
+local Rayfield = tryRayfield()
+if not Rayfield then
+    warn("Rayfield không tải được, đang mở menu dự phòng...")
+    createFallbackHub()
+    return
+end
+
+local okWin, Window = pcall(function()
+    return Rayfield:CreateWindow({
+       Name = "Hub Script",
+       LoadingTitle = "Đang tải giao diện...",
+       LoadingSubtitle = "by Assistant",
+       ConfigurationSaving = {
+          Enabled = false
+       }
+    })
+end)
+
+if not okWin or not Window then
+    warn("Lỗi tạo cửa sổ Rayfield, đang mở menu dự phòng...")
+    createFallbackHub()
+    return
+end
+
+local MainTab = Window:CreateTab("Main", 4483362458)
+local Night99Tab = Window:CreateTab("99 Đêm", 4483362458)
+
+for _, item in ipairs(mainScripts) do
+    MainTab:CreateButton({
+       Name = item.Name,
+       Callback = function()
+           safeLoad(item.Name, item.Url)
+       end,
+    })
+end
+
+for _, item in ipairs(night99Scripts) do
+    Night99Tab:CreateButton({
+       Name = item.Name,
+       Callback = function()
+           safeLoad(item.Name, item.Url)
+       end,
+    })
+end
